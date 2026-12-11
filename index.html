@@ -579,17 +579,70 @@
       stateEl.innerText = html.classList.contains('large-text') ? 'A+ (ON)' : 'A / A+';
     }
 
-    // --- 3. Gemini AI Chatbot ("Digital Sakhi") ---
-    const apiKey = ""; // Provided at runtime
+    // --- 3. Built-in Smart Chatbot ("Digital Sakhi" - Offline, No API Key Required) ---
     const chatMessages = document.getElementById('chatMessages');
     const chatInput = document.getElementById('chatInput');
+
+    const botKnowledgeBase = [
+      {
+        keywords: ['upi', 'qr', 'pay', 'payment', 'gpay', 'phonepe', 'bhim', 'google pay', 'पैसे', 'यूपीआय', 'क्यूआर', 'भुगतान', 'पेमेंट'],
+        en: `Here is how to pay safely using UPI:\n1. Open your UPI app (Google Pay, PhonePe, or BHIM).\n2. Tap "Scan QR Code" and point your camera at the shop's QR code.\n3. Enter the exact amount and check the shopkeeper's name on screen.\n4. Enter your secret 4 or 6-digit UPI PIN.\n5. Wait for the green checkmark!\n\nSafety Reminder: Never share your UPI PIN with anyone, and you NEVER need to enter a PIN to receive money.`,
+        mr: `UPI ने सुरक्षित पैसे पाठवण्यासाठी या सोप्या पायऱ्या फॉलो करा:\n१. तुमचे UPI अ‍ॅप (Google Pay, PhonePe किंवा BHIM) उघडा.\n२. "Scan QR Code" वर टॅप करा आणि कॅमेरा दुकानाच्या QR कोडवर धरा.\n३. अचूक रक्कम टाका आणि स्क्रीनवर दुकानदाराचे नाव तपासा.\n४. तुमचा गुप्त ४ किंवा ६ अंकी UPI पिन टाका.\n५. हिरवी बरोबरची खूण (✓) येईपर्यंत थांबा!\n\nमहत्त्वाची सूचना: तुमचा UPI पिन कोणालाही सांगू नका. पैसे घेण्यासाठी कधीही पिन टाकावा लागत नाही.`,
+        hi: `UPI से सुरक्षित भुगतान करने के लिए ये आसान कदम अपनाएं:\n1. अपना UPI ऐप (Google Pay, PhonePe या BHIM) खोलें।\n2. "Scan QR Code" पर टैप करें और दुकान के QR कोड को स्कैन करें।\n3. सही राशि डालें और स्क्रीन पर दुकानदार का नाम जांच लें।\n4. अपना गुप्त 4 या 6 अंकों का UPI पिन डालें।\n5. हरा निशान (✓) दिखने तक प्रतीक्षा करें!\n\nसुरक्षा सूचना: अपना UPI पिन कभी किसी को न बताएं। पैसे प्राप्त करने के लिए कभी पिन नहीं डालना होता।`
+      },
+      {
+        keywords: ['otp', 'scam', 'fraud', 'cyber', 'call', 'link', 'kyc', 'lottery', 'फसवणूक', 'ओटीपी', 'कॉल', 'लिंक', 'धोखाधड़ी', 'स्कैम', 'सुरक्षा'],
+        en: `Stay safe from OTP & Online Scams:\n1. Never share your OTP, ATM PIN, or bank password with anyone on phone calls.\n2. Banks NEVER call to ask for OTP or threaten to block your account/SIM.\n3. Do not click on unknown SMS or WhatsApp links promising lottery prizes or free gifts.\n4. If someone pressures you to act urgently, hang up immediately and talk to a trusted family member.\n\nSafety Reminder: Your OTP is like the key to your bank vault—keep it strictly secret!`,
+        mr: `OTP आणि ऑनलाइन फसवणुकीपासून सुरक्षित राहण्याचे नियम:\n१. फोन कॉलवर तुमचा OTP, ATM पिन किंवा बँक पासवर्ड कोणालाही सांगू नका.\n२. बँक कधीही फोन करून OTP मागत नाही किंवा खाते बंद करण्याची धमकी देत नाही.\n३. लॉटरी किंवा मोफत बक्षिसांचे आमिष दाखवणाऱ्या अनोळखी SMS किंवा WhatsApp लिंकवर क्लिक करू नका.\n४. कोणी घाई करत असेल तर लगेच फोन ठेवून द्या.\n\nमहत्त्वाची सूचना: तुमचा OTP ही तुमच्या बँक खात्याची चावी आहे—ती नेहमी गुप्त ठेवा!`,
+        hi: `OTP और ऑनलाइन धोखाधड़ी से सुरक्षित रहने के नियम:\n1. फोन कॉल पर अपना OTP, ATM पिन या बैंक पासवर्ड कभी किसी को न बताएं।\n2. बैंक कभी भी कॉल करके OTP नहीं मांगता और न ही खाता बंद करने की धमकी देता है।\n3. लॉटरी या मुफ्त इनाम वाले अनजान SMS या WhatsApp लिंक पर क्लिक न करें।\n4. अगर कोई तुरंत पैसे या जानकारी देने का दबाव डाले, तो तुरंत फोन काट दें।\n\nसुरक्षा सूचना: आपका OTP आपके बैंक खाते की चाबी है—इसे हमेशा गुप्त रखें!`
+      },
+      {
+        keywords: ['balance', 'check', 'account', 'passbook', 'शिल्लक', 'बैलन्स', 'खाते', 'बैलेंस', 'चेक'],
+        en: `How to check your bank balance easily:\n1. Via UPI App: Open Google Pay/PhonePe -> Scroll down and tap "Check Bank Balance" -> Enter your UPI PIN.\n2. Via Missed Call: Give a missed call to your bank's official balance check number from your registered mobile number.\n3. Via ATM: Insert your ATM card, enter PIN, and select "Balance Enquiry".\n\nSafety Reminder: Always check your balance in private and never share your PIN.`,
+        mr: `तुमची बँक शिल्लक (Balance) तपासण्याचे सोपे मार्ग:\n१. UPI अ‍ॅपद्वारे: Google Pay किंवा PhonePe उघडा -> खाली "Check Bank Balance" वर टॅप करा -> तुमचा UPI पिन टाका.\n२. मिस्ड कॉलद्वारे: तुमच्या बँकेच्या अधिकृत क्रमांकावर नोंदणीकृत मोबाईलवरून मिस्ड कॉल द्या.\n३. ATM द्वारे: ATM कार्ड टाका, पिन टाका आणि "Balance Enquiry" निवडा.\n\nमहत्त्वाची सूचना: बॅलन्स तपासताना आजूबाजूला कोणी पाहत नाही याची खात्री करा.`,
+        hi: `अपना बैंक बैलेंस चेक करने के आसान तरीके:\n1. UPI ऐप से: Google Pay या PhonePe खोलें -> नीचे "Check Bank Balance" पर टैप करें -> अपना UPI पिन डालें।\n2. मिस्ड कॉल से: अपने रजिस्टर्ड मोबाइल नंबर से बैंक के आधिकारिक बैलेंस नंबर पर मिस्ड कॉल दें।\n3. ATM से: ATM कार्ड डालें, पिन डालें और "Balance Enquiry" चुनें।\n\nसुरक्षा सूचना: अपना पिन हमेशा गुप्त रखें।`
+      },
+      {
+        keywords: ['atm', 'card', 'cash', 'withdraw', 'machine', 'एटीएम', 'कार्ड', 'पैसे काढणे', 'नकद'],
+        en: `How to use an ATM safely:\n1. Check that no suspicious device is attached to the card slot.\n2. Insert your ATM card and select your preferred language.\n3. Choose "Withdrawal", enter the amount, and type your 4-digit ATM PIN while covering the keypad with your other hand.\n4. Collect your cash, receipt, and card before leaving.\n\nSafety Reminder: Never accept help from strangers at an ATM or share your ATM PIN.`,
+        mr: `ATM सुरक्षितपणे कसे वापरावे:\n१. कार्ड टाकण्यापूर्वी मशीनवर काही संशयास्पद नाही ना ते पहा.\n२. ATM कार्ड टाका आणि तुमची भाषा निवडा.\n३. "Withdrawal" निवडा, रक्कम टाका आणि दुसऱ्या हाताने कीपॅड झाकून ४ अंकी पिन टाका.\n४. पैसे, पावती आणि तुमचे ATM कार्ड परत घ्यायला विसरू नका.\n\nमहत्त्वाची सूचना: ATM मध्ये अनोळखी व्यक्तीची मदत घेऊ नका आणि पिन कोणालाही सांगू नका.`,
+        hi: `ATM का सुरक्षित उपयोग कैसे करें:\n1. कार्ड डालने से पहले देखें कि मशीन पर कोई संदिग्ध चीज न लगी हो।\n2. अपना ATM कार्ड डालें और भाषा चुनें।\n3. "Withdrawal" चुनें, राशि डालें और दूसरे हाथ से कीपैड ढककर 4 अंकों का पिन डालें।\n4. नकद, रसीद और अपना कार्ड वापस लेना न भूलें।\n\nसुरक्षा सूचना: ATM में अनजान लोगों से मदद न लें और अपना पिन किसी को न बताएं।`
+      },
+      {
+        keywords: ['pension', 'saving', 'savings', 'insurance', 'fd', 'deposit', 'invest', 'scheme', 'पेन्शन', 'बचत', 'विमा', 'योजना', 'पेंशन', 'बीमा'],
+        en: `Smart Savings, Insurance & Pension Tips:\n1. Save Regularly: Keep money safe in a Bank Savings Account, Post Office scheme, or Fixed Deposit (FD) to earn steady interest.\n2. Insurance: Health insurance protects you from sudden hospital bills, and Jeevan Jyoti Bima Yojana offers affordable life cover.\n3. Pension: Government schemes like Atal Pension Yojana (APY) provide monthly income after age 60.\n\nSafety Reminder: Always buy insurance or pension plans only from official banks or post offices.`,
+        mr: `बचत, विमा आणि पेन्शनबद्दल महत्त्वाची माहिती:\n१. नियमित बचत: बँक बचत खाते, पोस्ट ऑफिस योजना किंवा फिक्स्ड डिपॉझिट (FD) मध्ये पैसे सुरक्षित ठेवून व्याज मिळवा.\n२. विमा (Insurance): आरोग्य विमा अचानक येणाऱ्या दवाखान्याच्या खर्चापासून संरक्षण देतो.\n३. पेन्शन योजना: अटल पेन्शन योजना (APY) सारख्या सरकारी योजनांमुळे वयाच्या ६० नंतर नियमित उत्पन्न मिळते.\n\nमहत्त्वाची सूचना: विमा किंवा पेन्शन योजना नेहमी अधिकृत बँक किंवा पोस्ट ऑफिसमधूनच घ्या.`,
+        hi: `बचत, बीमा और पेंशन की स्मार्ट जानकारी:\n1. नियमित बचत: बैंक बचत खाते, पोस्ट ऑफिस योजना या फिक्स्ड डिपॉजिट (FD) में पैसे सुरक्षित रखकर ब्याज कमाएं।\n2. बीमा (Insurance): स्वास्थ्य बीमा अचानक आने वाले अस्पताल के खर्च से बचाता है।\n3. पेंशन योजनाएं: अटल पेंशन योजना (APY) जैसी सरकारी योजनाएं 60 वर्ष के बाद नियमित आय देती हैं।\n\nसुरक्षा सूचना: बीमा या पेंशन योजना हमेशा आधिकारिक बैंक या पोस्ट ऑफिस से ही लें।`
+      },
+      {
+        keywords: ['hello', 'hi', 'namaste', 'help', 'नमस्ते', 'हॅलो', 'मदत', 'हेलो', 'मदद'],
+        en: `Namaste! I am Digital Sakhi. I can help you learn about:\n• UPI Payments & QR Scanning\n• Checking Bank Balance & ATM Use\n• Staying Safe from OTP & Call Scams\n• Savings, Insurance & Pension Schemes\n\nTap any quick question below or type your question!`,
+        mr: `नमस्ते! मी डिजिटल सखी आहे. मी तुम्हाला या गोष्टी शिकण्यास मदत करू शकते:\n• UPI पेमेंट आणि QR कोड स्कॅनिंग\n• बँक बॅलन्स तपासणे आणि ATM वापर\n• OTP आणि फोन फसवणुकीपासून सुरक्षा\n• बचत, विमा आणि पेन्शन योजना\n\nखालीलपैकी कोणताही प्रश्न निवडा किंवा तुमचा प्रश्न टाइप करा!`,
+        hi: `नमस्ते! मैं डिजिटल सखी हूँ। मैं आपको इन विषयों में मदद कर सकती हूँ:\n• UPI भुगतान और QR स्कैनिंग\n• बैंक बैलेंस चेक करना और ATM उपयोग\n• OTP और कॉल धोखाधड़ी से बचाव\n• बचत, बीमा और पेंशन योजनाएं\n\nनीचे दिए गए किसी भी प्रश्न पर टैप करें या अपना प्रश्न लिखें!`
+      }
+    ];
+
+    function getSmartBotReply(query, lang) {
+      const q = query.toLowerCase();
+      for (const item of botKnowledgeBase) {
+        if (item.keywords.some(kw => q.includes(kw))) {
+          return item[lang] || item.en;
+        }
+      }
+      const fallback = {
+        en: `Thank you for asking! I can guide you on UPI payments, ATM use, checking bank balance, OTP/scam safety, savings, insurance, and pension schemes.\n\nTry tapping one of the quick questions below, and remember: never share your OTP, ATM PIN, or password with anyone!`,
+        mr: `तुमच्या प्रश्नाबद्दल धन्यवाद! मी तुम्हाला UPI पेमेंट, ATM वापर, बँक बॅलन्स तपासणे, OTP/सायबर सुरक्षा, बचत, विमा आणि पेन्शन योजनांबद्दल मार्गदर्शन करू शकते.\n\nकृपया खालील झटपट प्रश्नांपैकी एक निवडा. लक्षात ठेवा: तुमचा OTP किंवा पिन कोणालाही सांगू नका!`,
+        hi: `आपके प्रश्न के लिए धन्यवाद! मैं आपको UPI भुगतान, ATM उपयोग, बैंक बैलेंस चेक करने, OTP/स्कैम सुरक्षा, बचत, बीमा और पेंशन योजनाओं के बारे में बता सकती हूँ।\n\nकृपया नीचे दिए गए त्वरित प्रश्नों में से एक चुनें। याद रखें: अपना OTP या पिन कभी किसी को न बताएं!`
+      };
+      return fallback[lang] || fallback.en;
+    }
 
     function askQuickQuestion(text) {
       chatInput.value = text;
       handleChatSubmit(new Event('submit'));
     }
 
-    async function handleChatSubmit(e) {
+    function handleChatSubmit(e) {
       e.preventDefault();
       const userText = chatInput.value.trim();
       if (!userText) return;
@@ -598,47 +651,11 @@
       chatInput.value = '';
       const loadingId = appendLoading();
 
-      const langName = currentLang === 'mr' ? 'Marathi' : currentLang === 'hi' ? 'Hindi' : 'English';
-      const systemPrompt = `You are "Digital Sakhi", a warm, patient, respectful AI assistant helping older women in India learn digital banking (UPI, ATM, mobile banking), financial literacy (savings, insurance, pensions), and cyber safety.
-Rules:
-1. Respond in ${langName} using simple, jargon-free, step-by-step language.
-2. Keep answers concise, clear, and encouraging.
-3. Always include a gentle reminder never to share real OTPs, ATM PINs, or bank passwords with anyone.`;
-
-      try {
-        const reply = await callGeminiWithBackoff(userText, systemPrompt);
+      setTimeout(() => {
         removeLoading(loadingId);
+        const reply = getSmartBotReply(userText, currentLang);
         appendMessage('bot', reply);
-      } catch (err) {
-        removeLoading(loadingId);
-        appendMessage('bot', 'Sorry, I could not connect right now. Please try again in a moment. Remember: never share your OTP or PIN with anyone!');
-      }
-    }
-
-    async function callGeminiWithBackoff(userQuery, systemPrompt, retries = 3, delay = 1000) {
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-      const payload = {
-        contents: [{ parts: [{ text: userQuery }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] }
-      };
-
-      for (let i = 0; i <= retries; i++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) throw new Error('API Error');
-          const result = await response.json();
-          const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return text;
-          throw new Error('Empty response');
-        } catch (err) {
-          if (i === retries) throw err;
-          await new Promise(res => setTimeout(res, delay * Math.pow(2, i)));
-        }
-      }
+      }, 350);
     }
 
     function appendMessage(sender, text) {
